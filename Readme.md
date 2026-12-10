@@ -1,73 +1,104 @@
-NovaPay: Fraud Detection for Cross-Border Payments
+# NovaPay: Fraud Detection for Cross-Border Payments
 
-An end-to-end fraud detection project on cross-border payment transactions, covering SQL data validation, exploratory analysis, feature engineering and explainable machine learning. Built as part of the Amdari data science internship.
+An end-to-end fraud detection project focused on cross-border payment transactions. The project covers SQL data validation, exploratory data analysis, feature engineering and machine learning to identify potentially fraudulent transactions. It was developed as part of the Amdari Data Science Internship.
 
-Business problem
+## Business Problem
 
-NovaPay is a digital payments company that processes international transfers across web, mobile and ATM channels. Fraud is rare but costly, and the company needs to:
+NovaPay is a digital payments company that processes international transfers across web, mobile and ATM channels. Fraudulent transactions can result in financial losses and damage customer trust.
 
-spot fraudulent transactions early without blocking genuine customers
-understand which signals drive fraud risk, so decisions can be explained to customers, compliance teams and regulators
-Dataset
-	
-Transactions	10,871 (after cleaning)
-Features	26
-Fraud rate	9.08% (987 fraudulent transactions)
-Target	is_fraud (0 = genuine, 1 = fraud)
+The project aims to:
 
-The features cover transaction details (amount, fee, currencies, channel), customer and account details (KYC tier, account age, chargeback history) and risk signals (IP risk score, device trust score, location mismatch, transaction velocity, corridor risk).
+- Identify potentially fraudulent transactions using transaction, customer, device and risk-related information.
+- Understand the factors associated with fraudulent activity.
+- Develop machine learning models that can distinguish fraudulent transactions from legitimate ones.
+- Support more informed and explainable fraud-risk decisions.
 
-Project structure
+## Dataset
+
+| Description | Details |
+|---|---|
+| Total transactions | 10,871 (after cleaning) |
+| Original features | 26 |
+| Engineered features | 40 |
+| Fraudulent transactions | 987 |
+| Legitimate transactions | 9,884 |
+| Fraud rate | 9.08% |
+| Target variable | `is_fraud` (0 = legitimate, 1 = fraud) |
+
+The dataset contains transaction details, including amounts, currencies and payment channels, alongside customer and account information such as KYC tier, account age and chargeback history. It also includes risk-related variables such as IP risk score, device trust score, location mismatch and transaction velocity.
+
+## Project Structure
+
+```text
 Nova-Pay/
+│
 ├── SQL/
-│   ├── 01_data_cleaning_and_initial_analysis.sql   # data quality checks (SQL Server)
-│   └── Nova.pay.sql                                # fraud-rate analysis by segment
+│   ├── 01_data_cleaning_and_initial_analysis.sql
+│   └── Nova.pay.sql
+│
 ├── Notebooks/
 │   ├── 01_Data cleaning.ipynb
 │   ├── 02_EDA.ipynb
 │   ├── 03_Feature_Engineering.ipynb
-│   └── cleaned_dataset.csv
+│   ├── 04_model_training.ipynb
+│   ├── cleaned_dataset.csv
+│   └── featured_dataset.csv
+│
 ├── requirements.txt
 └── README.md
-Approach
-Data validation in SQL: checked row counts, missing values and duplicate transaction IDs, and investigated problem records before analysis.
-Cleaning in Python: standardised missing categories, handled inconsistent records and produced cleaned_dataset.csv.
-Exploratory analysis: compared fraud rates across channels, countries, KYC tiers and device and location signals.
-Feature engineering: built model-ready features from the transaction and risk fields.
-Modelling and explainability: trained gradient boosting models (XGBoost, LightGBM) and used SHAP to explain predictions.
-Key findings
-Signal	Fraud rate
-Web channel	16.6% (vs 4.8% on mobile)
-Low KYC tier	51.3% (vs 2.2% for enhanced KYC)
-New device	39.2% (vs 5.0% for known devices)
-IP country differs from home country	36.7% (vs 3.6% when they match)
-Fraudulent transactions are on average much larger (about $1,031 vs $394) than genuine ones.
-Fraud is concentrated in newer accounts (average age about 79 days vs 424 days).
-Fraudulent transactions show a much higher short-term transaction velocity and IP risk score.
-Model results
-Metric	Score
-Accuracy	95.30%
-ROC-AUC	97.79%
+```
 
-Because only about 9% of transactions are fraud, accuracy alone is misleading. Precision, recall and PR-AUC are the more useful measures for this problem.
+## Project Approach
 
-Explainability
+**1. SQL Data Validation**
 
-SHAP values show which features push an individual transaction towards a fraud or genuine prediction. This supports transparent decision-making and fits the need for model interpretability under regulations such as GDPR and the EU AI Act.
+Used SQL Server and T-SQL to inspect the dataset, validate row counts, investigate missing values and duplicate transaction IDs, and perform initial data quality checks.
 
-Tech stack
+**2. Data Cleaning**
 
-Python (pandas, matplotlib, seaborn, scikit-learn, XGBoost, LightGBM, SHAP), SQL Server (T-SQL), Jupyter Notebook
+Used Python and Pandas to handle inconsistent values, standardise categorical variables, investigate invalid records and prepare the cleaned dataset for analysis.
 
-How to run
-bash
-git clone https://github.com/Olamideoo/Nova-Pay.git
-cd Nova-Pay
-pip install -r requirements.txt
-jupyter notebook
+**3. Exploratory Data Analysis (EDA)**
 
-Run the notebooks in order (01 → 03). The SQL scripts expect a SQL Server database named NovaPay.
+Investigated fraud patterns across transaction channels, countries, KYC tiers, device and location signals, transaction amounts and other risk-related variables.
 
-Author
+**4. Feature Engineering**
 
-Olamide Olatunji: MSc Data Science and Artificial Intelligence, University of Suffolk LinkedIn · olatunjiolamide190@gmail.com
+Created additional features to improve the information available to machine learning models. These included:
+
+- Log-transformed transaction amounts.
+- Transaction time features, including hour, day, month and year.
+- Currency corridor combinations.
+- High transaction velocity indicators.
+- Low device trust indicators.
+- Flags identifying negative source amounts, fee placeholders and unavailable transaction velocity values.
+
+The resulting feature-engineered dataset contains 40 columns.
+
+**5. Model Training and Evaluation**
+
+Trained and evaluated Logistic Regression and Random Forest classifiers.
+
+A chronological 80:20 train-test split was used to preserve the time order of transactions and assess model performance on later transactions. The internal risk score was excluded from the model features to reduce the risk of target leakage.
+
+## Key Findings
+
+Exploratory analysis identified several patterns associated with fraudulent transactions:
+
+| Signal | Fraud rate |
+|---|---:|
+| Web channel | 16.6% |
+| Mobile channel | 4.8% |
+| Low KYC tier | 51.3% |
+| Enhanced KYC tier | 2.2% |
+| New device | 39.2% |
+| Known device | 5.0% |
+| Location mismatch | 36.7% |
+| No location mismatch | 3.6% |
+
+Additional findings:
+
+- Fraudulent transactions had a higher average transaction amount (approximately $1,031) than legitimate transactions (approximately $394).
+- Fraudulent transactions were associated with younger accounts.
+- Transaction velocity and IP risk scores were substantially higher among fraudulent transactions.
+- Fraud rates increased in the later periods of the dataset, highlighting
