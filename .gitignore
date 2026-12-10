@@ -13,6 +13,8 @@ __pycache__/
 # Environment variables and secrets
 .env
 
+.vs/
+
 # OS files
 .DS_Store
 Thumbs.db
