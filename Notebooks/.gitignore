@@ -4,3 +4,11 @@ __pycache__/
 *.pyc
 .env
 .vs/
+
+.ipynb_checkpoints/
+
+
+Temporary files 
+.log
+
+**/*.pkl
